@@ -14,9 +14,12 @@ import type { DropAnimation } from '@dnd-kit/core';
 import './board-view.css';
 
 const DROP_ANIMATION: DropAnimation = {
-	duration: 220,
+	duration: 180,
 	easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-	sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: '0' } } }),
+	sideEffects: defaultDropAnimationSideEffects({
+		className: { dragOverlay: 'drag-overlay--dropping' },
+		styles: { active: { opacity: '0' } },
+	}),
 };
 
 export function BoardView() {

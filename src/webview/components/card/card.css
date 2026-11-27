@@ -120,6 +120,17 @@
 	box-shadow: var(--shadow-lift);
 	cursor: grabbing;
 	transform: rotate(-1.5deg) scale(1.03);
+	transition:
+		transform 180ms var(--ease-out),
+		box-shadow 180ms var(--ease-out),
+		background-color 180ms var(--ease-out);
+}
+
+/* On drop the lifted card settles flat while it flies into its slot, not after */
+.drag-overlay--dropping .card[data-overlay="true"] {
+	background: var(--card);
+	box-shadow: none;
+	transform: none;
 }
 
 .card[data-washed="true"] {
