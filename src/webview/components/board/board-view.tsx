@@ -17,8 +17,11 @@ const DROP_ANIMATION: DropAnimation = {
 	duration: 180,
 	easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
 	sideEffects: defaultDropAnimationSideEffects({
-		className: { dragOverlay: 'drag-overlay--dropping' },
-		styles: { active: { opacity: '0' } },
+		/*
+		 * The landing slot is hidden with a class, not dnd-kit's inline opacity: motion owns the
+		 * slot's inline opacity and would paint the card in place before the overlay arrives
+		 */
+		className: { active: 'drag-source--dropping', dragOverlay: 'drag-overlay--dropping' },
 	}),
 };
 

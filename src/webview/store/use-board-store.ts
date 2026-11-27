@@ -31,6 +31,8 @@ export type BoardStore = {
 	collapsed: string[];
 	composer: Composer | null;
 	dragging: boolean;
+	/** Card that just landed under the pointer: keeps the hover fill until the pointer moves */
+	droppedCardId: null | string;
 	fileName: string;
 	flash: Flash | null;
 	locale: Locale;
@@ -54,6 +56,7 @@ export type BoardStore = {
 	receiveSettings: (locale: Locale, settings: BoardSettings) => void;
 	setAddingColumn: (addingColumn: boolean) => void;
 	setDragging: (dragging: boolean) => void;
+	setDroppedCard: (cardId: null | string) => void;
 	setQuery: (query: string) => void;
 	toggleCollapsed: (columnTitle: string) => void;
 	toggleTag: (tag: string) => void;
@@ -70,6 +73,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
 	collapsed: initialUiState.collapsed,
 	composer: null,
 	dragging: false,
+	droppedCardId: null,
 	fileName: '',
 	flash: null,
 	locale: 'en',
@@ -119,6 +123,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
 	receiveSettings: (locale, settings) => set({ locale, settings }),
 	setAddingColumn: (addingColumn) => set({ addingColumn }),
 	setDragging: (dragging) => set({ dragging }),
+	setDroppedCard: (droppedCardId) => set({ droppedCardId }),
 	setQuery: (query) => set({ query }),
 	toggleCollapsed: (columnTitle) => {
 		const { collapsed } = get();

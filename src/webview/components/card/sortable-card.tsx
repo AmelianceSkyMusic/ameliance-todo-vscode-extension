@@ -9,6 +9,7 @@ import { toggleCardAction } from '../../store/actions/toggle-card-action';
 import { useBoardStore } from '../../store/use-board-store';
 import { CardMenu } from './card-menu';
 import { CardView } from './card-view';
+import { useJustDropped } from './use-just-dropped';
 
 import type { KeyboardEvent, MouseEvent } from 'react';
 
@@ -36,6 +37,7 @@ function SortableCardComponent({ card, columnId }: SortableCardProps) {
 		state.flash?.cardId === card.id ? state.flash.at : null,
 	);
 	const openPeek = useBoardStore((state) => state.openPeek);
+	const isJustDropped = useJustDropped(card.id);
 	const [menu, setMenu] = useState<MenuAnchor | null>(null);
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -59,6 +61,7 @@ function SortableCardComponent({ card, columnId }: SortableCardProps) {
 			className="card-slot"
 			data-card-id={card.id}
 			data-dragging={isDragging}
+			data-just-dropped={isJustDropped}
 			exit={isBoardDragging ? undefined : PRESENCE.exit}
 			initial={isBoardDragging ? false : PRESENCE.initial}
 			onClick={() => openPeek(card.id)}

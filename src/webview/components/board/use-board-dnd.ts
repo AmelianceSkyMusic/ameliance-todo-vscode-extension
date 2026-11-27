@@ -102,7 +102,7 @@ export function useBoardDnd(board: Board) {
 	const onDragEnd = ({ active: dragged, over }: DragEndEvent) => {
 		const activeId = String(dragged.id);
 		const overId = over ? String(over.id) : null;
-		const { commit, flashCard, settings } = useBoardStore.getState();
+		const { commit, setDroppedCard, settings } = useBoardStore.getState();
 		const base = preview ?? board;
 		finish();
 
@@ -114,6 +114,7 @@ export function useBoardDnd(board: Board) {
 			return;
 		}
 
+		setDroppedCard(activeId);
 		const landed = findCardLocation(base, activeId);
 		const original = findCardLocation(board, activeId);
 		if (!landed || !original) {
@@ -133,9 +134,6 @@ export function useBoardDnd(board: Board) {
 				autoCheck: settings.autoCheckInDoneColumn,
 			}),
 		);
-		if (landed.column.id !== original.column.id) {
-			flashCard(activeId);
-		}
 	};
 
 	return {

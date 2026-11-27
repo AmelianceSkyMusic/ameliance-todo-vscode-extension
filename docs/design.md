@@ -20,8 +20,12 @@ read as a Kanban board in the first second, then feel calmer and more precise th
 - **FINISH** — unreviewed and undocumented is unfinished; this build ends with the finish review,
   the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-**Signature move — status ink.** A card dropped into a column is washed in that column's tone for a
-beat; checking a task draws the check stroke and then draws the strike line across its title.
+**Signature move — status ink.** A lifted card takes the tone of the column under it; a card moved
+from a menu is washed in its new column's tone for a beat; checking a task draws the check stroke
+and then draws the strike line across its title.
+
+**Drag continuity.** A card keeps one fill from hover through drag, drop and landing: the overlay
+uses the hover fill, the landed card keeps it until the pointer moves, and nothing flashes in between.
 
 ## Scene
 

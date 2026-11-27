@@ -19,8 +19,15 @@
 		opacity var(--duration-state) var(--ease-out);
 }
 
-.card-slot:hover .card {
+.card-slot:hover .card,
+.card-slot[data-just-dropped="true"] .card {
 	background: var(--card-hover);
+}
+
+/* Landing must not animate between fills: the overlay already shows the hover fill */
+.card-slot[data-just-dropped="true"] .card,
+.card-slot[data-dragging="true"] .card {
+	transition: none;
 }
 
 .card-slot:focus-visible .card {
@@ -126,9 +133,13 @@
 		background-color 180ms var(--ease-out);
 }
 
+/* The slot stays invisible until the dropping overlay reaches it */
+.card-slot.drag-source--dropping {
+	opacity: 0 !important;
+}
+
 /* On drop the lifted card settles flat while it flies into its slot, not after */
 .drag-overlay--dropping .card[data-overlay="true"] {
-	background: var(--card);
 	box-shadow: none;
 	transform: none;
 }
