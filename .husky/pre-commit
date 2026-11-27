@@ -1,0 +1,39 @@
+# Stash unstaged and untracked files before running checks to isolate staged code
+STASH_CREATED=false
+STASH_TIME=$(date +"%Y-%m-%d_%H-%M-%S")
+if LC_ALL=C git stash push --keep-index -u -m "pre-commit-backup_$STASH_TIME" | grep -q "Saved working directory"; then
+  STASH_CREATED=true
+fi
+
+# Run quality checks across isolated staged code
+pnpm exec lint-staged --quiet --no-stash
+STATUS=$?
+
+if [ $STATUS -eq 0 ]; then
+  pnpm typecheck
+  STATUS=$?
+fi
+
+if [ $STATUS -eq 0 ]; then
+  pnpm test
+  STATUS=$?
+fi
+
+if [ $STATUS -eq 0 ]; then
+  pnpm lint
+  STATUS=$?
+fi
+
+# Print reminder about stashed files (remains in stash, not restored automatically)
+if [ "$STASH_CREATED" = true ]; then
+  echo ""
+  echo "=================================================================="
+  echo "[Husky] Unstaged and untracked changes stashed in:"
+  echo "        pre-commit-backup_$STASH_TIME"
+  echo "   • To restore your unstaged changes, run: git stash pop"
+  echo "=================================================================="
+  echo ""
+fi
+
+# Exit with status code (non-zero aborts the commit)
+exit $STATUS

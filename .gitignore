@@ -1,0 +1,10 @@
+node_modules
+out
+dist
+*.vsix
+releases
+.history
+.lh
+.DS_Store
+Thumbs.db
+._*
