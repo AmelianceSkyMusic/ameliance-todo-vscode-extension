@@ -1,4 +1,4 @@
-import { defaultDropAnimationSideEffects, DndContext, DragOverlay } from '@dnd-kit/core';
+import { DndContext, DragOverlay } from '@dnd-kit/core';
 import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { AnimatePresence } from 'motion/react';
 
@@ -6,24 +6,11 @@ import { useBoardStore } from '../../store/use-board-store';
 import { SortableColumn } from '../column/sortable-column';
 import { AddColumn } from './add-column';
 import { DragPreview } from './drag-preview';
+import { DROP_ANIMATION } from './drop-animation';
 import { EmptyBoard } from './empty-board';
 import { useBoardDnd } from './use-board-dnd';
 
-import type { DropAnimation } from '@dnd-kit/core';
-
 import './board-view.css';
-
-const DROP_ANIMATION: DropAnimation = {
-	duration: 180,
-	easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-	sideEffects: defaultDropAnimationSideEffects({
-		/*
-		 * The landing slot is hidden with a class, not dnd-kit's inline opacity: motion owns the
-		 * slot's inline opacity and would paint the card in place before the overlay arrives
-		 */
-		className: { active: 'drag-source--dropping', dragOverlay: 'drag-overlay--dropping' },
-	}),
-};
 
 export function BoardView() {
 	const board = useBoardStore((state) => state.board);

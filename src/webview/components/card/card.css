@@ -30,6 +30,15 @@
 	transition: none;
 }
 
+/*
+ * The drag overlay is its own compositor layer, where Chromium renders text with greyscale
+ * antialiasing. The landed card gets a layer too until the pointer moves, so the hand-over from
+ * overlay to card does not change how the text is drawn
+ */
+.card-slot[data-just-dropped="true"] .card {
+	will-change: transform;
+}
+
 .card-slot:focus-visible .card {
 	background: color-mix(in srgb, var(--accent) 22%, var(--card));
 }
