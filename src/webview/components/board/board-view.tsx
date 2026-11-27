@@ -5,7 +5,6 @@ import { AnimatePresence } from 'motion/react';
 import { useBoardStore } from '../../store/use-board-store';
 import { SortableColumn } from '../column/sortable-column';
 import { AddColumn } from './add-column';
-import { boardCollisionDetection } from './board-collision-detection';
 import { DragPreview } from './drag-preview';
 import { EmptyBoard } from './empty-board';
 import { useBoardDnd } from './use-board-dnd';
@@ -22,7 +21,8 @@ const DROP_ANIMATION: DropAnimation = {
 
 export function BoardView() {
 	const board = useBoardStore((state) => state.board);
-	const { active, displayBoard, handlers, sensors } = useBoardDnd(board);
+	const { active, collisionDetection, displayBoard, handlers, measuring, sensors } =
+		useBoardDnd(board);
 	const isAddingColumn = useBoardStore((state) => state.addingColumn);
 	const setAddingColumn = useBoardStore((state) => state.setAddingColumn);
 
@@ -31,7 +31,12 @@ export function BoardView() {
 	}
 
 	return (
-		<DndContext collisionDetection={boardCollisionDetection} sensors={sensors} {...handlers}>
+		<DndContext
+			collisionDetection={collisionDetection}
+			measuring={measuring}
+			sensors={sensors}
+			{...handlers}
+		>
 			<div className="board-scroll">
 				<div className="board">
 					<SortableContext

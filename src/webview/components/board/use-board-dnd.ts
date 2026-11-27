@@ -1,26 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import {
+	KeyboardSensor,
+	MeasuringStrategy,
+	PointerSensor,
+	useSensor,
+	useSensors,
+} from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import { findCardLocation } from '../../operations/find-card-location';
 import { moveCard } from '../../operations/move-card';
 import { moveColumn } from '../../operations/move-column';
 import { useBoardStore } from '../../store/use-board-store';
+import { createBoardCollisionDetection } from './create-board-collision-detection';
 import { findDropTarget } from './find-drop-target';
+import { isBelowOverCard } from './is-below-over-card';
 
-import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
+import type {
+	DragEndEvent,
+	DragOverEvent,
+	DragStartEvent,
+	MeasuringConfiguration,
+} from '@dnd-kit/core';
 
 import type { Board } from '../../../shared/types/board';
 import type { ActiveDrag } from './active-drag';
+import type { CollisionMemory } from './collision-memory';
 
 const KEYBOARD_CODES = { cancel: ['Escape'], end: ['Space', 'Enter'], start: ['Space'] };
 
-function isBelowCenter(event: DragOverEvent): boolean {
-	const dragged = event.active.rect.current.translated;
-	const over = event.over?.rect;
-	return dragged !== null && over !== undefined && dragged.top > over.top + over.height / 2;
-}
+/** Columns change height while a card travels between them, so their rects must stay fresh */
+const MEASURING: MeasuringConfiguration = {
+	droppable: { strategy: MeasuringStrategy.Always },
+};
 
 /**
  * Card drags preview cross-column moves in local state; the store and the file change once, on drop
@@ -28,6 +41,8 @@ function isBelowCenter(event: DragOverEvent): boolean {
 export function useBoardDnd(board: Board) {
 	const [preview, setPreview] = useState<Board | null>(null);
 	const [active, setActive] = useState<ActiveDrag | null>(null);
+	const memory = useRef<CollisionMemory>({ lastOverId: null, recentlyMoved: false });
+	const collisionDetection = useMemo(() => createBoardCollisionDetection(memory.current), []);
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
 		useSensor(KeyboardSensor, {
@@ -36,9 +51,18 @@ export function useBoardDnd(board: Board) {
 		}),
 	);
 
+	useEffect(() => {
+		const frame = requestAnimationFrame(() => {
+			memory.current.recentlyMoved = false;
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [preview]);
+
 	const finish = () => {
 		setPreview(null);
 		setActive(null);
+		memory.current.lastOverId = null;
+		memory.current.recentlyMoved = false;
 		useBoardStore.getState().setDragging(false);
 	};
 
@@ -46,6 +70,7 @@ export function useBoardDnd(board: Board) {
 		const id = String(dragged.id);
 		const column = board.columns.find((candidate) => candidate.id === id);
 		const card = findCardLocation(board, id)?.card;
+		memory.current.lastOverId = dragged.id;
 		if (column) {
 			setActive({ column, kind: 'column' });
 		} else if (card) {
@@ -59,21 +84,19 @@ export function useBoardDnd(board: Board) {
 		if (active?.kind !== 'card' || !event.over) {
 			return;
 		}
+		const base = preview ?? board;
 		const activeId = String(event.active.id);
-		const overId = String(event.over.id);
-		setPreview((current) => {
-			const base = current ?? board;
-			const from = findCardLocation(base, activeId);
-			const target = findDropTarget(base, overId);
-			if (!from || !target || target.column.id === from.column.id) {
-				return current;
-			}
-			const index =
-				target.overIndex === -1
-					? target.column.cards.length
-					: target.overIndex + (isBelowCenter(event) ? 1 : 0);
-			return moveCard(base, activeId, target.column.id, index, { autoCheck: false });
-		});
+		const from = findCardLocation(base, activeId);
+		const target = findDropTarget(base, String(event.over.id));
+		if (!from || !target || target.column.id === from.column.id) {
+			return;
+		}
+		const index =
+			target.overIndex === -1
+				? target.column.cards.length
+				: target.overIndex + (isBelowOverCard(event) ? 1 : 0);
+		memory.current.recentlyMoved = true;
+		setPreview(moveCard(base, activeId, target.column.id, index, { autoCheck: false }));
 	};
 
 	const onDragEnd = ({ active: dragged, over }: DragEndEvent) => {
@@ -117,8 +140,10 @@ export function useBoardDnd(board: Board) {
 
 	return {
 		active,
+		collisionDetection,
 		displayBoard: preview ?? board,
 		handlers: { onDragCancel: finish, onDragEnd, onDragOver, onDragStart },
+		measuring: MEASURING,
 		sensors,
 	};
 }
