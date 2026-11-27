@@ -72,8 +72,8 @@ tabular numerals. Sentence case everywhere in our own copy; user titles are show
   Markdown, tag pills, a subtask meter (`2/5` + 3px track), two-line notes preview in `--ink-muted`.
   Hover: `--fill-3`, quick actions appear (open, menu). Done: title `--ink-muted` with strike;
   cancelled `[-]`: strike + 60 % opacity; in progress `[/]`: half-filled box
-- **Drag** — the source becomes a tone-tinted slot of the same height; the overlay lifts with scale
-  1.03, −1.5° and an offset shadow
+- **Drag** — the source becomes a tone-tinted slot of the same height; the overlay stays level and
+  unscaled (transforms blur text) and lifts with an offset shadow only
 - **Peek panel** — right side, 460px (100 % below 640px), `--surface-raised`, scrim of ground at
   40 %. Title as a growing textarea, property rows (Status, Checkbox, Tags), checklist, notes with
   preview / edit

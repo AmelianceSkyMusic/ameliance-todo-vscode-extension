@@ -126,9 +126,8 @@
 	background: var(--card-hover);
 	box-shadow: var(--shadow-lift);
 	cursor: grabbing;
-	transform: rotate(-1.5deg) scale(1.03);
+	/* No rotate or scale: transformed text loses its crisp rendering */
 	transition:
-		transform 180ms var(--ease-out),
 		box-shadow 180ms var(--ease-out),
 		background-color 180ms var(--ease-out);
 }
@@ -138,10 +137,9 @@
 	opacity: 0 !important;
 }
 
-/* On drop the lifted card settles flat while it flies into its slot, not after */
+/* On drop the lifted card loses its shadow while it flies into its slot, not after */
 .drag-overlay--dropping .card[data-overlay="true"] {
 	box-shadow: none;
-	transform: none;
 }
 
 .card[data-washed="true"] {

@@ -17,16 +17,12 @@
 
 .column-overlay {
 	box-shadow: var(--shadow-lift);
-	transform: rotate(1deg);
 	cursor: grabbing;
-	transition:
-		transform 180ms var(--ease-out),
-		box-shadow 180ms var(--ease-out);
+	transition: box-shadow 180ms var(--ease-out);
 }
 
 .drag-overlay--dropping .column-overlay {
 	box-shadow: none;
-	transform: none;
 }
 
 .column.drag-source--dropping {
