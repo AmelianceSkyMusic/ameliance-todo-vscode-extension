@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Kanban preview</title>
+		<style>
+			html[data-theme="dark"] {
+				--vscode-editor-background: #1f1f1f;
+				--vscode-editor-foreground: #cccccc;
+				--vscode-descriptionForeground: #9d9d9d;
+				--vscode-editorWidget-background: #202020;
+				--vscode-button-background: #0078d4;
+				--vscode-button-hoverBackground: #026ec1;
+				--vscode-button-foreground: #ffffff;
+				--vscode-textLink-foreground: #4daafc;
+				--vscode-errorForeground: #f85149;
+				--vscode-editor-selectionBackground: #264f78;
+			}
+
+			html[data-theme="light"] {
+				--vscode-editor-background: #ffffff;
+				--vscode-editor-foreground: #3b3b3b;
+				--vscode-descriptionForeground: #6f6f6f;
+				--vscode-editorWidget-background: #f8f8f8;
+				--vscode-button-background: #005fb8;
+				--vscode-button-hoverBackground: #0258a8;
+				--vscode-button-foreground: #ffffff;
+				--vscode-textLink-foreground: #005fb8;
+				--vscode-errorForeground: #f85149;
+				--vscode-editor-selectionBackground: #add6ff;
+			}
+
+			html {
+				--vscode-font-family: "Segoe WPC", "Segoe UI", sans-serif;
+				--vscode-font-size: 13px;
+				--vscode-editor-font-family: Consolas, "Courier New", monospace;
+			}
+		</style>
+		<link rel="stylesheet" href="preview.css" />
+		<script>
+			document.documentElement.dataset.theme =
+				new URLSearchParams(location.search).get("theme") || "dark";
+			window.acquireVsCodeApi = () => {
+				let state;
+				return {
+					getState: () => state,
+					postMessage: (message) => window.__previewHost && window.__previewHost(message),
+					setState: (next) => {
+						state = next;
+					},
+				};
+			};
+		</script>
+	</head>
+	<body>
+		<script>
+			document.body.className = "vscode-" + document.documentElement.dataset.theme;
+		</script>
+		<div id="root"></div>
+		<script src="preview.js"></script>
+	</body>
+</html>
