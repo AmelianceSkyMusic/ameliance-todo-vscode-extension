@@ -1,0 +1,1 @@
+export const DEFAULT_COLUMN_TITLES = ['⬜ BACKLOG', '🟨 IN PROGRESS', '🟦 REVIEW', '🟩 DONE'];
