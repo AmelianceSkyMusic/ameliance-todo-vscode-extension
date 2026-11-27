@@ -1,0 +1,11 @@
+.app {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	opacity: 0;
+	transition: opacity 240ms var(--ease-out);
+}
+
+.app[data-ready="true"] {
+	opacity: 1;
+}

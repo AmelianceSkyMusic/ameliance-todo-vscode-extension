@@ -1,0 +1,125 @@
+:root {
+	--ground: var(--vscode-editor-background, #1f1f1f);
+	--ink: var(--vscode-editor-foreground, #d6d6d6);
+	--ink-muted: var(
+		--vscode-descriptionForeground,
+		color-mix(in srgb, var(--ink) 66%, transparent)
+	);
+	--ink-faint: color-mix(in srgb, var(--ink) 44%, transparent);
+
+	--fill-1: color-mix(in srgb, var(--ink) 4%, var(--ground));
+	--fill-2: color-mix(in srgb, var(--ink) 7%, var(--ground));
+	--fill-3: color-mix(in srgb, var(--ink) 10.5%, var(--ground));
+	--fill-4: color-mix(in srgb, var(--ink) 15%, var(--ground));
+	--surface-raised: color-mix(
+		in srgb,
+		var(--ink) 6%,
+		var(--vscode-editorWidget-background, var(--ground))
+	);
+	--scrim: color-mix(in srgb, var(--ground) 42%, transparent);
+
+	--accent: var(--vscode-button-background, #2f7bd8);
+	--accent-hover: var(--vscode-button-hoverBackground, #3b88e6);
+	--accent-ink: var(--vscode-button-foreground, #ffffff);
+	--accent-soft: color-mix(in srgb, var(--accent) 24%, transparent);
+	--danger: var(--vscode-errorForeground, #f2706a);
+	--danger-soft: color-mix(in srgb, var(--danger) 15%, transparent);
+
+	--shadow-float: 0 14px 34px -10px rgb(0 0 0 / 0.55), 0 4px 12px -4px rgb(0 0 0 / 0.35);
+	--shadow-lift: 0 22px 44px -12px rgb(0 0 0 / 0.6), 0 8px 16px -8px rgb(0 0 0 / 0.4);
+
+	--radius-column: 12px;
+	--radius-card: 8px;
+	--radius-control: 6px;
+	--radius-pill: 999px;
+
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--duration-feedback: 120ms;
+	--duration-state: 200ms;
+	--duration-overlay: 320ms;
+
+	--font: var(--vscode-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+	--font-mono: var(--vscode-editor-font-family, ui-monospace, Consolas, monospace);
+	--text-base: var(--vscode-font-size, 13px);
+
+	--column-width: 288px;
+
+	--tone-gray: #9b9b9b;
+	--tone-brown: #bc8a6f;
+	--tone-orange: #dd8a50;
+	--tone-yellow: #d8ab4f;
+	--tone-green: #54ad7f;
+	--tone-blue: #5f97e8;
+	--tone-purple: #a982dd;
+	--tone-pink: #db6ea9;
+	--tone-red: #e66a63;
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+	--shadow-float: 0 14px 34px -12px rgb(15 15 15 / 0.22), 0 4px 10px -4px rgb(15 15 15 / 0.12);
+	--shadow-lift: 0 22px 44px -14px rgb(15 15 15 / 0.28), 0 8px 16px -8px rgb(15 15 15 / 0.16);
+	--scrim: color-mix(in srgb, var(--ink) 14%, transparent);
+
+	--tone-gray: #787774;
+	--tone-brown: #9f6b53;
+	--tone-orange: #d9730d;
+	--tone-yellow: #c29343;
+	--tone-green: #448361;
+	--tone-blue: #337ea9;
+	--tone-purple: #9065b0;
+	--tone-pink: #c14c8a;
+	--tone-red: #d44c47;
+}
+
+[data-tone="gray"] {
+	--tone: var(--tone-gray);
+}
+[data-tone="brown"] {
+	--tone: var(--tone-brown);
+}
+[data-tone="orange"] {
+	--tone: var(--tone-orange);
+}
+[data-tone="yellow"] {
+	--tone: var(--tone-yellow);
+}
+[data-tone="green"] {
+	--tone: var(--tone-green);
+}
+[data-tone="blue"] {
+	--tone: var(--tone-blue);
+}
+[data-tone="purple"] {
+	--tone: var(--tone-purple);
+}
+[data-tone="pink"] {
+	--tone: var(--tone-pink);
+}
+[data-tone="red"] {
+	--tone: var(--tone-red);
+}
+
+/* Tone-derived tokens are declared where the tone is, so children inherit resolved values */
+[data-tone] {
+	--tone-ink: color-mix(in srgb, var(--tone) 72%, var(--ink));
+	--tone-pill: color-mix(in srgb, var(--tone) 20%, transparent);
+	--tone-wash: color-mix(in srgb, var(--tone) 6.5%, var(--ground));
+	--card: color-mix(in srgb, var(--ink) 8%, var(--tone-wash));
+	--card-hover: color-mix(in srgb, var(--ink) 12%, var(--tone-wash));
+	--card-slot: color-mix(in srgb, var(--tone) 16%, var(--tone-wash));
+}
+
+body.vscode-light [data-tone],
+body.vscode-high-contrast-light [data-tone] {
+	--tone-ink: color-mix(in srgb, var(--tone) 82%, var(--ink));
+	--tone-pill: color-mix(in srgb, var(--tone) 16%, transparent);
+	--tone-wash: color-mix(
+		in srgb,
+		var(--tone) 8%,
+		color-mix(in srgb, var(--ink) 3.5%, var(--ground))
+	);
+	--card: var(--ground);
+	--card-hover: color-mix(in srgb, var(--ink) 3%, var(--ground));
+	--card-slot: color-mix(in srgb, var(--tone) 18%, var(--tone-wash));
+}

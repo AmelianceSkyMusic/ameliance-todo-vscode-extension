@@ -1,0 +1,30 @@
+.subtask-meter {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--ink-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.subtask-meter[data-complete="true"] {
+	color: var(--tone-ink, var(--ink-muted));
+}
+
+.subtask-meter__track {
+	position: relative;
+	width: 28px;
+	height: 3px;
+	overflow: hidden;
+	border-radius: var(--radius-pill);
+	background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.subtask-meter__fill {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--tone, var(--accent));
+	transform-origin: left center;
+	transition: transform var(--duration-overlay) var(--ease-out);
+}

@@ -1,0 +1,26 @@
+.tag-pill {
+	display: inline-flex;
+	align-items: center;
+	height: 18px;
+	padding: 0 7px;
+	border-radius: var(--radius-pill);
+	background: var(--tone-pill);
+	color: var(--tone-ink);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1;
+	vertical-align: 1px;
+	white-space: nowrap;
+	transition:
+		background-color var(--duration-feedback) var(--ease-out),
+		color var(--duration-feedback) var(--ease-out);
+}
+
+.tag-pill:hover {
+	background: color-mix(in srgb, var(--tone) 30%, transparent);
+}
+
+.tag-pill[data-active="true"] {
+	background: var(--tone);
+	color: var(--ground);
+}

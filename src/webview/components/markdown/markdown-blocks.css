@@ -1,0 +1,70 @@
+.markdown {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	font-size: 13px;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.markdown__heading {
+	margin-top: 4px;
+	font-weight: 650;
+}
+
+.markdown__heading[data-level="1"],
+.markdown__heading[data-level="2"] {
+	font-size: 15px;
+}
+
+.markdown__list {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	list-style: none;
+}
+
+.markdown__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.markdown__bullet {
+	flex-shrink: 0;
+	width: 5px;
+	height: 5px;
+	margin: 9px 4px 0 5px;
+	border-radius: 50%;
+	background: var(--ink-faint);
+}
+
+.markdown__check {
+	display: inline-flex;
+	margin-top: 3px;
+	pointer-events: none;
+}
+
+.markdown__code {
+	padding: 10px 12px;
+	overflow-x: auto;
+	border-radius: var(--radius-card);
+	background: var(--fill-2);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.55;
+}
+
+.markdown__quote {
+	padding: 6px 12px;
+	border-radius: var(--radius-control);
+	background: var(--fill-1);
+	color: var(--ink-muted);
+}
+
+.markdown__rule {
+	height: 2px;
+	border-radius: 2px;
+	background: var(--fill-3);
+}

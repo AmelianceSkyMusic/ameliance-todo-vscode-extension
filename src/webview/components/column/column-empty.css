@@ -1,0 +1,15 @@
+.column-empty {
+	display: grid;
+	place-items: center;
+	height: 44px;
+	margin-bottom: 6px;
+	border-radius: var(--radius-card);
+	color: var(--ink-faint);
+	font-size: 12px;
+	transition: background-color var(--duration-state) var(--ease-out);
+}
+
+.column-empty--drop {
+	background: var(--tone-pill);
+	color: var(--tone-ink);
+}

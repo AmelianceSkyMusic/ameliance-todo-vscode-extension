@@ -1,0 +1,136 @@
+.card-slot {
+	padding-bottom: 6px;
+	outline: none;
+	touch-action: manipulation;
+}
+
+.card {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	padding: 9px 10px 10px 10px;
+	border-radius: var(--radius-card);
+	background: var(--card);
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background-color var(--duration-state) var(--ease-out),
+		opacity var(--duration-state) var(--ease-out);
+}
+
+.card-slot:hover .card {
+	background: var(--card-hover);
+}
+
+.card-slot:focus-visible .card {
+	background: color-mix(in srgb, var(--accent) 22%, var(--card));
+}
+
+.card > .checkbox {
+	margin-top: 1px;
+}
+
+.card__content {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
+}
+
+.card__title {
+	padding-right: 18px;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	transition: color var(--duration-overlay) var(--ease-out);
+}
+
+/* Status ink: the strike line draws across the title, line after line */
+.card__title-text {
+	background-image: linear-gradient(var(--ink-faint), var(--ink-faint));
+	background-position: 0 58%;
+	background-repeat: no-repeat;
+	background-size: 0% 1px;
+	transition: background-size 420ms var(--ease-out);
+}
+
+.card[data-check="done"] .card__title,
+.card[data-check="cancelled"] .card__title {
+	color: var(--ink-muted);
+}
+
+.card[data-check="done"] .card__title-text,
+.card[data-check="cancelled"] .card__title-text {
+	background-size: 100% 1px;
+}
+
+.card[data-check="cancelled"] {
+	opacity: 0.62;
+}
+
+.card__notes {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--ink-muted);
+	font-size: 12px;
+	line-height: 1.45;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow-wrap: anywhere;
+}
+
+.card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 1px;
+}
+
+.card__actions {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	border-radius: 5px;
+	background: var(--card-hover);
+	opacity: 0;
+	transition: opacity var(--duration-feedback) var(--ease-out);
+}
+
+.card-slot:hover .card__actions,
+.card-slot:focus-within .card__actions {
+	opacity: 1;
+}
+
+/* The slot left behind while a card is dragged */
+.card-slot[data-dragging="true"] .card {
+	background: var(--card-slot);
+}
+
+.card-slot[data-dragging="true"] .card > * {
+	opacity: 0;
+}
+
+.card[data-overlay="true"] {
+	background: var(--card-hover);
+	box-shadow: var(--shadow-lift);
+	cursor: grabbing;
+	transform: rotate(-1.5deg) scale(1.03);
+}
+
+.card[data-washed="true"] {
+	animation: card-wash 900ms var(--ease-out);
+}
+
+@keyframes card-wash {
+	0% {
+		background: color-mix(in srgb, var(--tone) 34%, var(--card));
+	}
+	100% {
+		background: var(--card);
+	}
+}

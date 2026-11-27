@@ -1,0 +1,22 @@
+.column {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	width: var(--column-width);
+	border-radius: var(--radius-column);
+	background: var(--tone-wash);
+}
+
+.column[data-collapsed="true"] {
+	width: 44px;
+}
+
+.column[data-dragging="true"] {
+	opacity: 0.45;
+}
+
+.column-overlay {
+	box-shadow: var(--shadow-lift);
+	transform: rotate(1deg);
+	cursor: grabbing;
+}

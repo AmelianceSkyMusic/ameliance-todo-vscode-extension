@@ -1,0 +1,55 @@
+import { defaultDropAnimationSideEffects, DndContext, DragOverlay } from '@dnd-kit/core';
+import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
+import { AnimatePresence } from 'motion/react';
+
+import { useBoardStore } from '../../store/use-board-store';
+import { SortableColumn } from '../column/sortable-column';
+import { AddColumn } from './add-column';
+import { boardCollisionDetection } from './board-collision-detection';
+import { DragPreview } from './drag-preview';
+import { EmptyBoard } from './empty-board';
+import { useBoardDnd } from './use-board-dnd';
+
+import type { DropAnimation } from '@dnd-kit/core';
+
+import './board-view.css';
+
+const DROP_ANIMATION: DropAnimation = {
+	duration: 220,
+	easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+	sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: '0' } } }),
+};
+
+export function BoardView() {
+	const board = useBoardStore((state) => state.board);
+	const { active, displayBoard, handlers, sensors } = useBoardDnd(board);
+	const isAddingColumn = useBoardStore((state) => state.addingColumn);
+	const setAddingColumn = useBoardStore((state) => state.setAddingColumn);
+
+	if (board.columns.length === 0 && !isAddingColumn) {
+		return <EmptyBoard onAddColumn={() => setAddingColumn(true)} />;
+	}
+
+	return (
+		<DndContext collisionDetection={boardCollisionDetection} sensors={sensors} {...handlers}>
+			<div className="board-scroll">
+				<div className="board">
+					<SortableContext
+						items={displayBoard.columns.map((column) => column.id)}
+						strategy={horizontalListSortingStrategy}
+					>
+						<AnimatePresence initial={false}>
+							{displayBoard.columns.map((column) => (
+								<SortableColumn column={column} key={column.id} />
+							))}
+						</AnimatePresence>
+					</SortableContext>
+					<AddColumn isEditing={isAddingColumn} onEditingChange={setAddingColumn} />
+				</div>
+			</div>
+			<DragOverlay dropAnimation={DROP_ANIMATION}>
+				{active ? <DragPreview active={active} board={displayBoard} /> : null}
+			</DragOverlay>
+		</DndContext>
+	);
+}

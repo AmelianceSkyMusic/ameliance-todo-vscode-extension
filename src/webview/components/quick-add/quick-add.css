@@ -1,0 +1,43 @@
+.quick-add {
+	padding-bottom: 6px;
+}
+
+.quick-add__field {
+	display: block;
+	width: 100%;
+	min-height: 38px;
+	padding: 9px 10px 9px 37px;
+	overflow: hidden;
+	resize: none;
+	border-radius: var(--radius-card);
+	background: var(--card);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.45;
+	background-image: radial-gradient(circle at 19px 50%, var(--tone) 0 3px, transparent 3.5px);
+}
+
+.quick-add__field:focus {
+	background-color: var(--card-hover);
+}
+
+.quick-add-trigger {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 32px;
+	padding: 0 10px;
+	border-radius: var(--radius-card);
+	color: var(--ink-faint);
+	font-size: 12.5px;
+	text-align: left;
+	transition:
+		background-color var(--duration-feedback) var(--ease-out),
+		color var(--duration-feedback) var(--ease-out);
+}
+
+.quick-add-trigger:hover {
+	background: color-mix(in srgb, var(--tone) 10%, transparent);
+	color: var(--tone-ink);
+}
