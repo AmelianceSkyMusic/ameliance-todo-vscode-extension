@@ -2,10 +2,16 @@ import { useEffect } from 'react';
 
 import { useBoardStore } from '../../store/use-board-store';
 
+function isInsideCard(target: EventTarget | null, cardId: string): boolean {
+	return (
+		target instanceof Element && target.closest(`[data-card-id="${CSS.escape(cardId)}"]`) !== null
+	);
+}
+
 /**
- * True for the card that was just dropped. The browser re-evaluates `:hover` only after the pointer
- * moves, so the card keeps the hover fill until the first pointer move or key press; from then on
- * plain `:hover` takes over with the same colour, so nothing blinks
+ * True for the card that was just dropped, until the pointer leaves it or a key is pressed.
+ * Meanwhile the card looks exactly like the drag overlay did (hover fill, visible actions, the same
+ * text rendering), and the first visible change coincides with the normal hover-out
  */
 export function useJustDropped(cardId: string): boolean {
 	const isJustDropped = useBoardStore((state) => state.droppedCardId === cardId);
@@ -15,13 +21,18 @@ export function useJustDropped(cardId: string): boolean {
 			return;
 		}
 		const release = () => useBoardStore.getState().setDroppedCard(null);
-		window.addEventListener('pointermove', release, { once: true });
+		const handlePointerMove = (event: PointerEvent) => {
+			if (!isInsideCard(event.target, cardId)) {
+				release();
+			}
+		};
+		window.addEventListener('pointermove', handlePointerMove);
 		window.addEventListener('keydown', release, { once: true });
 		return () => {
-			window.removeEventListener('pointermove', release);
+			window.removeEventListener('pointermove', handlePointerMove);
 			window.removeEventListener('keydown', release);
 		};
-	}, [isJustDropped]);
+	}, [cardId, isJustDropped]);
 
 	return isJustDropped;
 }

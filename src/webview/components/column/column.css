@@ -11,20 +11,16 @@
 	width: 44px;
 }
 
-.column[data-dragging="true"] {
-	opacity: 0.45;
-}
-
-.column-overlay {
+/* A column picked up by its header lifts with a shadow; dnd-kit moves the element itself */
+.column[data-dnd-dragging]:not([data-dnd-dropping]) {
 	box-shadow: var(--shadow-lift);
-	cursor: grabbing;
-	transition: box-shadow 180ms var(--ease-out);
 }
 
-.drag-overlay--dropping .column-overlay {
-	box-shadow: none;
+/* The place it will land in keeps the column's wash, without its content */
+.column[data-dnd-placeholder] {
+	visibility: visible !important;
 }
 
-.column.drag-source--dropping {
-	opacity: 0 !important;
+.column[data-dnd-placeholder] > * {
+	visibility: hidden;
 }

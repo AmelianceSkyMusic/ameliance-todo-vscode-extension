@@ -12,28 +12,19 @@ import { ColumnMenu } from './column-menu';
 import { ColumnPill } from './column-pill';
 import { ColumnTitleInput } from './column-title-input';
 
-import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
-
 import type { BoardColumn } from '../../../shared/types/board-column';
 import type { MenuAnchor } from '../menu/menu-anchor';
 
 import './column-header.css';
 
 type ColumnHeaderProps = {
-	attributes: DraggableAttributes;
 	column: BoardColumn;
 	count: string;
-	listeners: DraggableSyntheticListeners;
-	setActivatorRef: (element: HTMLElement | null) => void;
+	/** Makes the header the drag handle of its column */
+	handleRef: (element: Element | null) => void;
 };
 
-export function ColumnHeader({
-	attributes,
-	column,
-	count,
-	listeners,
-	setActivatorRef,
-}: ColumnHeaderProps) {
+export function ColumnHeader({ column, count, handleRef }: ColumnHeaderProps) {
 	const translator = useTranslator();
 	const openComposer = useBoardStore((state) => state.openComposer);
 	const [isRenaming, setIsRenaming] = useState(false);
@@ -56,18 +47,12 @@ export function ColumnHeader({
 	}
 
 	return (
-		<header
-			className="column-header"
-			onDoubleClick={() => setIsRenaming(true)}
-			ref={setActivatorRef}
-			{...attributes}
-			{...listeners}
-		>
+		<header className="column-header" onDoubleClick={() => setIsRenaming(true)} ref={handleRef}>
 			<div className="column-header__title">
 				<ColumnPill title={column.title} />
 				<span className="column-header__count">{count}</span>
 			</div>
-			<div className="column-header__actions" onPointerDown={(event) => event.stopPropagation()}>
+			<div className="column-header__actions">
 				<IconButton
 					label={translator.text('newTask')}
 					onClick={() => openComposer({ columnId: column.id, position: 'end' })}

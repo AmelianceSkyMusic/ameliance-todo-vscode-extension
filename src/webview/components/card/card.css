@@ -1,7 +1,11 @@
 .card-slot {
-	padding-bottom: 6px;
 	outline: none;
 	touch-action: manipulation;
+}
+
+/* The gap lives inside the animated wrapper, so a removed card collapses with its gap */
+.card-slot__body {
+	padding-bottom: 6px;
 }
 
 .card {
@@ -16,6 +20,7 @@
 	user-select: none;
 	transition:
 		background-color var(--duration-state) var(--ease-out),
+		box-shadow var(--duration-state) var(--ease-out),
 		opacity var(--duration-state) var(--ease-out);
 }
 
@@ -24,19 +29,58 @@
 	background: var(--card-hover);
 }
 
-/* Landing must not animate between fills: the overlay already shows the hover fill */
-.card-slot[data-just-dropped="true"] .card,
-.card-slot[data-dragging="true"] .card {
+/*
+ * Drag and drop move the card element itself (dnd-kit marks it with data-dnd-dragging and, during
+ * the drop animation, data-dnd-dropping). It keeps the hover fill from the moment it is picked up
+ * until the pointer leaves it after landing, and the fill never animates in between
+ */
+.card-slot[data-dnd-dragging] .card,
+.card-slot[data-just-dropped="true"] .card {
+	background: var(--card-hover);
+}
+
+.card-slot[data-dnd-dragging] .card {
+	cursor: grabbing;
+	transition: box-shadow 200ms var(--ease-out);
+}
+
+.card-slot[data-dnd-dragging]:not([data-dnd-dropping]) .card {
+	box-shadow: var(--shadow-lift);
+}
+
+.card-slot[data-just-dropped="true"] .card {
 	transition: none;
 }
 
 /*
- * The drag overlay is its own compositor layer, where Chromium renders text with greyscale
- * antialiasing. The landed card gets a layer too until the pointer moves, so the hand-over from
- * overlay to card does not change how the text is drawn
+ * While lifted the card is its own compositor layer, where Chromium draws text with greyscale
+ * antialiasing. The landed card stays on a layer until the pointer leaves it, so the text does not
+ * change at the moment of landing; it switches back together with the hover-out fill change
  */
 .card-slot[data-just-dropped="true"] .card {
 	will-change: transform;
+}
+
+/*
+ * Moving into another column remounts the dragged card, and dnd-kit lifts the new element one frame
+ * later. Until then it must not paint in the list, or it flashes in its slot for a frame
+ */
+.card-slot[data-dragged="true"]:not([data-dnd-dragging]):not([data-dnd-placeholder]) {
+	visibility: hidden;
+}
+
+/* The place the card will land in: a tinted slot of the same size */
+.card-slot[data-dnd-placeholder] {
+	visibility: visible !important;
+}
+
+.card-slot[data-dnd-placeholder] .card {
+	background: var(--card-slot);
+	box-shadow: none;
+}
+
+.card-slot[data-dnd-placeholder] .card > * {
+	visibility: hidden;
 }
 
 .card-slot:focus-visible .card {
@@ -118,37 +162,15 @@
 }
 
 .card-slot:hover .card__actions,
-.card-slot:focus-within .card__actions {
+.card-slot:focus-within .card__actions,
+.card-slot[data-dnd-dragging] .card__actions {
 	opacity: 1;
 }
 
-/* The slot left behind while a card is dragged */
-.card-slot[data-dragging="true"] .card {
-	background: var(--card-slot);
-}
-
-.card-slot[data-dragging="true"] .card > * {
-	opacity: 0;
-}
-
-.card[data-overlay="true"] {
-	background: var(--card-hover);
-	box-shadow: var(--shadow-lift);
-	cursor: grabbing;
-	/* No rotate or scale: transformed text loses its crisp rendering */
-	transition:
-		box-shadow 180ms var(--ease-out),
-		background-color 180ms var(--ease-out);
-}
-
-/* The slot stays invisible until the dropping overlay reaches it */
-.card-slot.drag-source--dropping {
-	opacity: 0 !important;
-}
-
-/* On drop the lifted card loses its shadow while it flies into its slot, not after */
-.drag-overlay--dropping .card[data-overlay="true"] {
-	box-shadow: none;
+/* The landed card keeps the actions it showed while dragged, with no fade-in */
+.card-slot[data-just-dropped="true"] .card__actions {
+	opacity: 1;
+	transition: none;
 }
 
 .card[data-washed="true"] {

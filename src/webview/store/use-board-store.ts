@@ -31,6 +31,10 @@ export type BoardStore = {
 	collapsed: string[];
 	composer: Composer | null;
 	dragging: boolean;
+	/** Time of the last drag end; the click that follows a drop must not open the card */
+	dragEndedAt: number;
+	/** Card being dragged, from the drag start until the drop */
+	draggedCardId: null | string;
 	/** Card that just landed under the pointer: keeps the hover fill until the pointer moves */
 	droppedCardId: null | string;
 	fileName: string;
@@ -55,6 +59,7 @@ export type BoardStore = {
 	receiveBoard: (board: Board) => void;
 	receiveSettings: (locale: Locale, settings: BoardSettings) => void;
 	setAddingColumn: (addingColumn: boolean) => void;
+	setDraggedCard: (cardId: null | string) => void;
 	setDragging: (dragging: boolean) => void;
 	setDroppedCard: (cardId: null | string) => void;
 	setQuery: (query: string) => void;
@@ -73,6 +78,8 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
 	collapsed: initialUiState.collapsed,
 	composer: null,
 	dragging: false,
+	dragEndedAt: 0,
+	draggedCardId: null,
 	droppedCardId: null,
 	fileName: '',
 	flash: null,
@@ -122,7 +129,8 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
 	receiveBoard: (board) => set({ board }),
 	receiveSettings: (locale, settings) => set({ locale, settings }),
 	setAddingColumn: (addingColumn) => set({ addingColumn }),
-	setDragging: (dragging) => set({ dragging }),
+	setDraggedCard: (draggedCardId) => set({ draggedCardId }),
+	setDragging: (dragging) => set(dragging ? { dragging } : { dragEndedAt: Date.now(), dragging }),
 	setDroppedCard: (droppedCardId) => set({ droppedCardId }),
 	setQuery: (query) => set({ query }),
 	toggleCollapsed: (columnTitle) => {

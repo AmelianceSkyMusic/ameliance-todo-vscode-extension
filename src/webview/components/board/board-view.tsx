@@ -1,21 +1,21 @@
-import { DndContext, DragOverlay } from '@dnd-kit/core';
-import { horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
+import { DragDropProvider } from '@dnd-kit/react';
 import { AnimatePresence } from 'motion/react';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useBoardStore } from '../../store/use-board-store';
 import { SortableColumn } from '../column/sortable-column';
 import { AddColumn } from './add-column';
-import { DragPreview } from './drag-preview';
-import { DROP_ANIMATION } from './drop-animation';
+import { BOARD_SENSORS } from './board-sensors';
 import { EmptyBoard } from './empty-board';
+import { resolveBoardPlugins } from './resolve-board-plugins';
 import { useBoardDnd } from './use-board-dnd';
 
 import './board-view.css';
 
 export function BoardView() {
 	const board = useBoardStore((state) => state.board);
-	const { active, collisionDetection, displayBoard, handlers, measuring, sensors } =
-		useBoardDnd(board);
+	const filters = useBoardStore(useShallow((state) => ({ query: state.query, tags: state.tags })));
+	const { groups, handlers } = useBoardDnd(board, filters);
 	const isAddingColumn = useBoardStore((state) => state.addingColumn);
 	const setAddingColumn = useBoardStore((state) => state.setAddingColumn);
 
@@ -24,30 +24,22 @@ export function BoardView() {
 	}
 
 	return (
-		<DndContext
-			collisionDetection={collisionDetection}
-			measuring={measuring}
-			sensors={sensors}
-			{...handlers}
-		>
+		<DragDropProvider plugins={resolveBoardPlugins} sensors={BOARD_SENSORS} {...handlers}>
 			<div className="board-scroll">
 				<div className="board">
-					<SortableContext
-						items={displayBoard.columns.map((column) => column.id)}
-						strategy={horizontalListSortingStrategy}
-					>
-						<AnimatePresence initial={false}>
-							{displayBoard.columns.map((column) => (
-								<SortableColumn column={column} key={column.id} />
-							))}
-						</AnimatePresence>
-					</SortableContext>
+					<AnimatePresence initial={false}>
+						{board.columns.map((column, index) => (
+							<SortableColumn
+								cards={groups[column.id] ?? []}
+								column={column}
+								index={index}
+								key={column.id}
+							/>
+						))}
+					</AnimatePresence>
 					<AddColumn isEditing={isAddingColumn} onEditingChange={setAddingColumn} />
 				</div>
 			</div>
-			<DragOverlay dropAnimation={DROP_ANIMATION}>
-				{active ? <DragPreview active={active} board={displayBoard} /> : null}
-			</DragOverlay>
-		</DndContext>
+		</DragDropProvider>
 	);
 }

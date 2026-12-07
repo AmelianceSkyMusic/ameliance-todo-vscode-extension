@@ -21,14 +21,13 @@ import './card.css';
 
 type CardViewProps = {
 	card: BoardCard;
-	isOverlay?: boolean;
 	isWashed?: boolean;
 	onMenu?: (anchor: MenuAnchor) => void;
 	onToggle?: () => void;
 };
 
-/** The visual card, shared by the board and the drag overlay */
-export function CardView({ card, isOverlay, isWashed, onMenu, onToggle }: CardViewProps) {
+/** The visual card; the sortable wrapper adds drag and click behaviour */
+export function CardView({ card, isWashed, onMenu, onToggle }: CardViewProps) {
 	const translator = useTranslator();
 	const kind = getCheckKind(card.check);
 	const subtasks = useMemo(() => countSubtasks(card.body), [card.body]);
@@ -40,12 +39,7 @@ export function CardView({ card, isOverlay, isWashed, onMenu, onToggle }: CardVi
 	const hasMeta = subtasks.total > 0 || bodyTags.length > 0;
 
 	return (
-		<article
-			className="card"
-			data-check={kind}
-			data-overlay={isOverlay === true}
-			data-washed={isWashed === true}
-		>
+		<article className="card" data-check={kind} data-washed={isWashed === true}>
 			{kind === 'none' ? null : (
 				<CardCheckbox
 					check={card.check}

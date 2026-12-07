@@ -24,8 +24,8 @@ read as a Kanban board in the first second, then feel calmer and more precise th
 from a menu is washed in its new column's tone for a beat; checking a task draws the check stroke
 and then draws the strike line across its title.
 
-**Drag continuity.** A card keeps one fill from hover through drag, drop and landing: the overlay
-uses the hover fill, the landed card keeps it until the pointer moves, and nothing flashes in between.
+**Drag continuity.** The dragged card is the card itself, never a copy. It keeps the hover fill and
+its actions from pick-up through landing, and keeps them until the pointer leaves it.
 
 ## Scene
 
@@ -51,7 +51,7 @@ All tokens live in `src/webview/styles/tokens.css` and are built on `--vscode-*`
 | `--tone-pill`               | tone 18 % over transparent                           | header pill, tag pill     |
 | `--tone-wash`               | tone 6 % over ground                                 | column field              |
 
-Radii: columns 12px, cards 8px, controls 6px, pills 999px. Spacing scale: 2, 4, 6, 8, 12, 16, 24, 32. Elevation exists only for floating things (menus, panel, drag overlay): an offset soft shadow,
+Radii: columns 12px, cards 8px, controls 6px, pills 999px. Spacing scale: 2, 4, 6, 8, 12, 16, 24, 32. Elevation exists only for floating things (menus, panel, a dragged card): an offset soft shadow,
 never a ring.
 
 ## Type
@@ -72,8 +72,8 @@ tabular numerals. Sentence case everywhere in our own copy; user titles are show
   Markdown, tag pills, a subtask meter (`2/5` + 3px track), two-line notes preview in `--ink-muted`.
   Hover: `--fill-3`, quick actions appear (open, menu). Done: title `--ink-muted` with strike;
   cancelled `[-]`: strike + 60 % opacity; in progress `[/]`: half-filled box
-- **Drag** — the source becomes a tone-tinted slot of the same height; the overlay stays level and
-  unscaled (transforms blur text) and lifts with an offset shadow only
+- **Drag** — the place the card will land in is a tone-tinted slot of the same height; the lifted
+  card stays level and unscaled (transforms blur text) and lifts with an offset shadow only
 - **Peek panel** — right side, 460px (100 % below 640px), `--surface-raised`, scrim of ground at
   40 %. Title as a growing textarea, property rows (Status, Checkbox, Tags), checklist, notes with
   preview / edit

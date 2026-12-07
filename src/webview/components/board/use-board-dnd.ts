@@ -1,147 +1,105 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
-import {
-	KeyboardSensor,
-	MeasuringStrategy,
-	PointerSensor,
-	useSensor,
-	useSensors,
-} from '@dnd-kit/core';
-import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { move } from '@dnd-kit/helpers';
 
 import { findCardLocation } from '../../operations/find-card-location';
 import { moveCard } from '../../operations/move-card';
 import { moveColumn } from '../../operations/move-column';
 import { useBoardStore } from '../../store/use-board-store';
-import { createBoardCollisionDetection } from './create-board-collision-detection';
-import { findDropTarget } from './find-drop-target';
-import { isBelowOverCard } from './is-below-over-card';
+import { resolveFullIndex } from './resolve-full-index';
+import { toVisibleGroups } from './to-visible-groups';
 
-import type {
-	DragEndEvent,
-	DragOverEvent,
-	DragStartEvent,
-	MeasuringConfiguration,
-} from '@dnd-kit/core';
+import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/react';
 
 import type { Board } from '../../../shared/types/board';
-import type { ActiveDrag } from './active-drag';
-import type { CollisionMemory } from './collision-memory';
-
-const KEYBOARD_CODES = { cancel: ['Escape'], end: ['Space', 'Enter'], start: ['Space'] };
-
-/** Columns change height while a card travels between them, so their rects must stay fresh */
-const MEASURING: MeasuringConfiguration = {
-	droppable: { strategy: MeasuringStrategy.Always },
-};
+import type { BoardFilters } from '../../filters/board-filters';
+import type { CardGroups } from './card-groups';
 
 /**
- * Card drags preview cross-column moves in local state; the store and the file change once, on drop
+ * Cards: the preview groups follow the pointer in `onDragOver` (React owns the DOM, as the
+ * dnd-kit multiple-lists guide does), and the board commits once on drop.
+ * Columns: dnd-kit sorts them optimistically; the new order is committed on drop.
+ * A cancelled drag (Escape) restores everything by dropping the preview
  */
-export function useBoardDnd(board: Board) {
-	const [preview, setPreview] = useState<Board | null>(null);
-	const [active, setActive] = useState<ActiveDrag | null>(null);
-	const memory = useRef<CollisionMemory>({ lastOverId: null, recentlyMoved: false });
-	const collisionDetection = useMemo(() => createBoardCollisionDetection(memory.current), []);
-	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-		useSensor(KeyboardSensor, {
-			coordinateGetter: sortableKeyboardCoordinates,
-			keyboardCodes: KEYBOARD_CODES,
-		}),
-	);
+export function useBoardDnd(board: Board, filters: BoardFilters) {
+	const visibleGroups = useMemo(() => toVisibleGroups(board, filters), [board, filters]);
+	const [preview, setPreview] = useState<CardGroups | null>(null);
+	const previewRef = useRef<CardGroups | null>(null);
 
-	useEffect(() => {
-		const frame = requestAnimationFrame(() => {
-			memory.current.recentlyMoved = false;
-		});
-		return () => cancelAnimationFrame(frame);
-	}, [preview]);
-
-	const finish = () => {
-		setPreview(null);
-		setActive(null);
-		memory.current.lastOverId = null;
-		memory.current.recentlyMoved = false;
-		useBoardStore.getState().setDragging(false);
+	const setGroups = (groups: CardGroups | null) => {
+		previewRef.current = groups;
+		setPreview(groups);
 	};
 
-	const onDragStart = ({ active: dragged }: DragStartEvent) => {
-		const id = String(dragged.id);
-		const column = board.columns.find((candidate) => candidate.id === id);
-		const card = findCardLocation(board, id)?.card;
-		memory.current.lastOverId = dragged.id;
-		if (column) {
-			setActive({ column, kind: 'column' });
-		} else if (card) {
-			setActive({ card, kind: 'card' });
-			setPreview(board);
+	const onDragStart = (event: DragStartEvent) => {
+		const { setDraggedCard, setDragging, setDroppedCard } = useBoardStore.getState();
+		const { source } = event.operation;
+		setDroppedCard(null);
+		setDragging(true);
+		if (source?.type === 'card') {
+			setDraggedCard(String(source.id));
+			setGroups(visibleGroups);
 		}
-		useBoardStore.getState().setDragging(true);
 	};
 
 	const onDragOver = (event: DragOverEvent) => {
-		if (active?.kind !== 'card' || !event.over) {
+		if (event.operation.source?.type !== 'card') {
 			return;
 		}
-		const base = preview ?? board;
-		const activeId = String(event.active.id);
-		const from = findCardLocation(base, activeId);
-		const target = findDropTarget(base, String(event.over.id));
-		if (!from || !target || target.column.id === from.column.id) {
-			return;
-		}
-		const index =
-			target.overIndex === -1
-				? target.column.cards.length
-				: target.overIndex + (isBelowOverCard(event) ? 1 : 0);
-		memory.current.recentlyMoved = true;
-		setPreview(moveCard(base, activeId, target.column.id, index, { autoCheck: false }));
+		setGroups(move(previewRef.current ?? visibleGroups, event));
 	};
 
-	const onDragEnd = ({ active: dragged, over }: DragEndEvent) => {
-		const activeId = String(dragged.id);
-		const overId = over ? String(over.id) : null;
+	const commitColumnOrder = (event: DragEndEvent, columnId: string) => {
+		const ids = board.columns.map((column) => column.id);
+		const order = move(ids, event);
+		const toIndex = order.indexOf(columnId);
+		if (toIndex !== -1 && toIndex !== ids.indexOf(columnId)) {
+			useBoardStore.getState().commit(moveColumn(board, columnId, toIndex));
+		}
+	};
+
+	const commitCard = (groups: CardGroups, cardId: string) => {
 		const { commit, setDroppedCard, settings } = useBoardStore.getState();
-		const base = preview ?? board;
-		finish();
-
-		if (active?.kind === 'column') {
-			const toIndex = overId ? board.columns.findIndex((column) => column.id === overId) : -1;
-			if (toIndex !== -1 && overId !== activeId) {
-				commit(moveColumn(board, activeId, toIndex));
-			}
+		const columnId = Object.keys(groups).find((id) =>
+			groups[id]?.some((card) => card.id === cardId),
+		);
+		const visible = columnId ? groups[columnId] : undefined;
+		const column = board.columns.find((candidate) => candidate.id === columnId);
+		const original = findCardLocation(board, cardId);
+		if (!columnId || !visible || !column || !original) {
 			return;
 		}
-
-		setDroppedCard(activeId);
-		const landed = findCardLocation(base, activeId);
-		const original = findCardLocation(board, activeId);
-		if (!landed || !original) {
-			return;
-		}
-		const target = overId ? findDropTarget(base, overId) : null;
-		const finalIndex =
-			target && target.column.id === landed.column.id && target.overIndex !== -1
-				? target.overIndex
-				: landed.cardIndex;
-
-		if (landed.column.id === original.column.id && finalIndex === original.cardIndex) {
+		const visibleIndex = visible.findIndex((card) => card.id === cardId);
+		const fullIndex = resolveFullIndex(visible, visibleIndex, column.cards, cardId);
+		setDroppedCard(cardId);
+		if (original.column.id === columnId && original.cardIndex === fullIndex) {
 			return;
 		}
 		commit(
-			moveCard(board, activeId, landed.column.id, finalIndex, {
+			moveCard(board, cardId, columnId, fullIndex, {
 				autoCheck: settings.autoCheckInDoneColumn,
 			}),
 		);
 	};
 
+	const onDragEnd = (event: DragEndEvent) => {
+		const { source } = event.operation;
+		const groups = previewRef.current;
+		setGroups(null);
+		useBoardStore.getState().setDraggedCard(null);
+		useBoardStore.getState().setDragging(false);
+		if (event.canceled || !source) {
+			return;
+		}
+		if (source.type === 'column') {
+			commitColumnOrder(event, String(source.id));
+		} else if (groups) {
+			commitCard(groups, String(source.id));
+		}
+	};
+
 	return {
-		active,
-		collisionDetection,
-		displayBoard: preview ?? board,
-		handlers: { onDragCancel: finish, onDragEnd, onDragOver, onDragStart },
-		measuring: MEASURING,
-		sensors,
+		groups: preview ?? visibleGroups,
+		handlers: { onDragEnd, onDragOver, onDragStart },
 	};
 }

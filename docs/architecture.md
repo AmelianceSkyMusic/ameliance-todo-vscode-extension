@@ -97,8 +97,12 @@ processed through a promise queue so two quick edits never interleave.
 
 ## 6. Webview stack
 
-- React 19 (no `forwardRef`), Zustand with narrow selectors, `@dnd-kit` for columns and cards,
-  `motion/react` for presence and layout animations, `lucide-react` icons
+- React 19 (no `forwardRef`), Zustand with narrow selectors, `@dnd-kit/react` for columns and
+  cards, `motion/react` for presence animations, `lucide-react` icons
+- Drag and drop moves the element itself, never an overlay clone: dnd-kit lifts the card into the
+  top layer and animates the same element back on drop, so landing cannot flash. Card previews
+  follow the pointer in `onDragOver` (`move` from `@dnd-kit/helpers`), column order is committed in
+  `onDragEnd`, and the file changes once per drop (`src/webview/components/board/use-board-dnd.ts`)
 - CSS files sit next to their components and are imported from them; esbuild bundles
   `out/webview.css`. Tokens are built on VS Code theme variables (`docs/design.md`). Zero borders:
   separation by fill only

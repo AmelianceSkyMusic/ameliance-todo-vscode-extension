@@ -1,7 +1,7 @@
 import { memo } from 'react';
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { CollisionPriority } from '@dnd-kit/abstract';
+import { useSortable } from '@dnd-kit/react/sortable';
 import { motion } from 'motion/react';
 
 import { getColumnTone } from '../../../shared/column/get-column-tone';
@@ -13,24 +13,30 @@ import { ColumnCardList } from './column-card-list';
 import { ColumnHeader } from './column-header';
 import { useColumnCount } from './use-column-count';
 
+import type { BoardCard } from '../../../shared/types/board-card';
 import type { BoardColumn } from '../../../shared/types/board-column';
 
 import './column.css';
 
 type SortableColumnProps = {
+	/** Visible cards in their current (possibly mid-drag) order */
+	cards: BoardCard[];
 	column: BoardColumn;
+	index: number;
 };
 
-function SortableColumnComponent({ column }: SortableColumnProps) {
-	const {
-		attributes,
-		isDragging,
-		listeners,
-		setActivatorNodeRef,
-		setNodeRef,
-		transform,
-		transition,
-	} = useSortable({ data: { type: 'column' }, id: column.id });
+/**
+ * A column sorts among columns by its header and is also the drop target for cards, so an empty
+ * column still accepts them; its low priority lets cards inside it win the collision
+ */
+function SortableColumnComponent({ cards, column, index }: SortableColumnProps) {
+	const { handleRef, ref } = useSortable({
+		accept: ['column', 'card'],
+		collisionPriority: CollisionPriority.Low,
+		id: column.id,
+		index,
+		type: 'column',
+	});
 	const isCollapsed = useBoardStore((state) => state.collapsed.includes(column.title));
 	const count = useColumnCount(column);
 
@@ -40,32 +46,18 @@ function SortableColumnComponent({ column }: SortableColumnProps) {
 			aria-label={splitColumnTitle(column.title).text}
 			className="column"
 			data-collapsed={isCollapsed}
-			data-dragging={isDragging}
 			data-tone={getColumnTone(column.title)}
 			exit={{ opacity: 0, transition: { duration: 0.14 } }}
 			initial={{ opacity: 0 }}
-			ref={setNodeRef}
-			style={{ transform: CSS.Translate.toString(transform), transition }}
+			ref={ref}
 			transition={{ duration: 0.24, ease: EASE_OUT }}
 		>
 			{isCollapsed ? (
-				<CollapsedColumn
-					attributes={attributes}
-					column={column}
-					count={count}
-					listeners={listeners}
-					setActivatorRef={setActivatorNodeRef}
-				/>
+				<CollapsedColumn column={column} count={count} handleRef={handleRef} />
 			) : (
 				<>
-					<ColumnHeader
-						attributes={attributes}
-						column={column}
-						count={count}
-						listeners={listeners}
-						setActivatorRef={setActivatorNodeRef}
-					/>
-					<ColumnCardList column={column} />
+					<ColumnHeader column={column} count={count} handleRef={handleRef} />
+					<ColumnCardList cards={cards} column={column} />
 				</>
 			)}
 		</motion.section>

@@ -1,7 +1,6 @@
 import { memo, useState } from 'react';
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useSortable } from '@dnd-kit/react/sortable';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { EASE_OUT } from '../../motion/ease-out';
@@ -19,6 +18,7 @@ import type { MenuAnchor } from '../menu/menu-anchor';
 type SortableCardProps = {
 	card: BoardCard;
 	columnId: string;
+	index: number;
 };
 
 const PRESENCE = {
@@ -27,10 +27,20 @@ const PRESENCE = {
 	initial: { height: 0, opacity: 0 },
 };
 
-function SortableCardComponent({ card, columnId }: SortableCardProps) {
-	const { attributes, isDragging, listeners, setNodeRef, transform, transition } = useSortable({
-		data: { columnId, type: 'card' },
+/** A click this soon after a drop is the end of the drag, not a request to open the card */
+const CLICK_AFTER_DROP = 250;
+
+/**
+ * The outer element is what dnd-kit lifts and moves (no overlay clone), so it carries no motion
+ * styles; add/remove animations live on the inner wrapper
+ */
+function SortableCardComponent({ card, columnId, index }: SortableCardProps) {
+	const { ref } = useSortable({
+		accept: 'card',
+		group: columnId,
 		id: card.id,
+		index,
+		type: 'card',
 	});
 	const isBoardDragging = useBoardStore((state) => state.dragging);
 	const flashAt = useBoardStore((state) =>
@@ -38,11 +48,17 @@ function SortableCardComponent({ card, columnId }: SortableCardProps) {
 	);
 	const openPeek = useBoardStore((state) => state.openPeek);
 	const isJustDropped = useJustDropped(card.id);
+	const isDragged = useBoardStore((state) => state.draggedCardId === card.id);
 	const [menu, setMenu] = useState<MenuAnchor | null>(null);
 
+	const handleClick = () => {
+		if (Date.now() - useBoardStore.getState().dragEndedAt > CLICK_AFTER_DROP) {
+			openPeek(card.id);
+		}
+	};
+
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		listeners?.onKeyDown?.(event);
-		if (event.key === 'Enter' && !event.defaultPrevented) {
+		if (event.key === 'Enter' && event.target === event.currentTarget) {
 			event.preventDefault();
 			openPeek(card.id);
 		}
@@ -54,30 +70,33 @@ function SortableCardComponent({ card, columnId }: SortableCardProps) {
 	};
 
 	return (
-		<motion.div
-			{...attributes}
-			{...listeners}
-			animate={PRESENCE.animate}
+		<div
 			className="card-slot"
 			data-card-id={card.id}
-			data-dragging={isDragging}
+			data-dragged={isDragged}
 			data-just-dropped={isJustDropped}
-			exit={isBoardDragging ? undefined : PRESENCE.exit}
-			initial={isBoardDragging ? false : PRESENCE.initial}
-			onClick={() => openPeek(card.id)}
+			onClick={handleClick}
 			onContextMenu={handleContextMenu}
 			onKeyDown={handleKeyDown}
-			ref={setNodeRef}
-			style={{ transform: CSS.Translate.toString(transform), transition }}
-			transition={{ duration: 0.22, ease: EASE_OUT }}
+			ref={ref}
+			role="button"
+			tabIndex={0}
 		>
-			<CardView
-				card={card}
-				isWashed={flashAt !== null}
-				key={flashAt ?? 'card'}
-				onMenu={setMenu}
-				onToggle={() => toggleCardAction(card.id)}
-			/>
+			<motion.div
+				animate={PRESENCE.animate}
+				className="card-slot__body"
+				exit={isBoardDragging ? undefined : PRESENCE.exit}
+				initial={isBoardDragging ? false : PRESENCE.initial}
+				transition={{ duration: 0.22, ease: EASE_OUT }}
+			>
+				<CardView
+					card={card}
+					isWashed={flashAt !== null}
+					key={flashAt ?? 'card'}
+					onMenu={setMenu}
+					onToggle={() => toggleCardAction(card.id)}
+				/>
+			</motion.div>
 			<AnimatePresence>
 				{menu ? (
 					<CardMenu
@@ -88,7 +107,7 @@ function SortableCardComponent({ card, columnId }: SortableCardProps) {
 					/>
 				) : null}
 			</AnimatePresence>
-		</motion.div>
+		</div>
 	);
 }
 
