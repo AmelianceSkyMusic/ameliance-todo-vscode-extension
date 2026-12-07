@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-	<!-- Ameliance Todo Kanban: three status lanes, fill only, no strokes except the check glyph -->
+	<!-- Ameliance Todo Kanban: three status lanes, fill only, no strokes -->
 	<rect width="256" height="256" rx="56" fill="#1f1f1f" />
 
 	<!-- Backlog: gray -->
@@ -13,15 +13,7 @@
 	<rect x="109" y="51" width="38" height="26" rx="7" fill="#d8ab4f" />
 	<rect x="109" y="84" width="38" height="26" rx="7" fill="#d8ab4f" fill-opacity="0.7" />
 
-	<!-- Done: green, with a check -->
+	<!-- Done: green -->
 	<rect x="168" y="44" width="52" height="168" rx="14" fill="#54ad7f" fill-opacity="0.14" />
 	<rect x="175" y="51" width="38" height="26" rx="7" fill="#54ad7f" />
-	<path
-		d="M185.5 64 191.5 70 202.5 58"
-		fill="none"
-		stroke="#1f1f1f"
-		stroke-linecap="round"
-		stroke-linejoin="round"
-		stroke-width="4.5"
-	/>
 </svg>
