@@ -1,14 +1,23 @@
 {
 	"name": "ameliance-todo",
-	"displayName": "Amelian's Todo Kanban",
+	"displayName": "Ameliance Todo Kanban",
 	"description": "Notion-style Kanban board for Markdown TODO files, with lossless two-way sync",
 	"publisher": "ameliance-skymusic",
-	"version": "0.1.0",
+	"version": "0.0.1",
+	"license": "MIT",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/AmelianceSkyMusic/ameliance-todo-vscode-extension.git"
 	},
+	"homepage": "https://github.com/AmelianceSkyMusic/ameliance-todo-vscode-extension#readme",
+	"bugs": {
+		"url": "https://github.com/AmelianceSkyMusic/ameliance-todo-vscode-extension/issues"
+	},
 	"icon": "images/icon.png",
+	"galleryBanner": {
+		"color": "#1f1f1f",
+		"theme": "dark"
+	},
 	"author": "Ameliance SkyMusic <AmelianceSkyMusic@gmail.com>",
 	"engines": {
 		"vscode": "^1.89.0"

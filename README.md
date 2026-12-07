@@ -1,4 +1,4 @@
-# Amelian's Todo Kanban (`ameliance-todo`)
+# Ameliance Todo Kanban (`ameliance-todo`)
 
 A Notion-style Kanban board for Markdown TODO files in VS Code. The `.md` file stays the single
 source of truth: the board reads it, writes it back without touching what you did not change, and
@@ -90,3 +90,7 @@ pnpm package      # VSIX in releases/
 Quality gates before every commit: `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
 `pnpm build`. Architecture: [docs/architecture.md](docs/architecture.md). Design:
 [docs/design.md](docs/design.md).
+
+## License
+
+[MIT](LICENSE) © Ameliance SkyMusic
